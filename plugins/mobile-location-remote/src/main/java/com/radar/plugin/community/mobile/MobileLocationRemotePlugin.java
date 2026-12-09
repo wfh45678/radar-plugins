@@ -67,7 +67,6 @@ public class MobileLocationRemotePlugin implements FeatureProcessor {
                         .defaultValue(DEFAULT_BASE_URL)
                         .placeholder("mobile-locate 服务地址").build(),
                 ParamDescriptor.name("apiKey", "API Key")
-                        .defaultValue("sk-123456")
                         .placeholder("预留鉴权参数，当前服务端不校验").build(),
                 ParamDescriptor.name("cacheMinutes", "缓存分钟数")
                         .defaultValue("1440")
