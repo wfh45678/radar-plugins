@@ -13,8 +13,7 @@ radar-plugins 统一库**首个入驻插件**：调用 mobile-locate 号段查�
 | `GET {baseUrl}/v1/lookup?phone=<11位手机号>` | `code=200` 命中（附 `province`/`city`/`isp`/`regionCode`）；`code=404` 号段未收录；`code=400` 参数非法 |
 | `GET {baseUrl}/health` | `{status:"UP", prefixes:N}`（可选，运维用） |
 
-数据源为号段库 CSV（每行：`号段前7位,省,市,卡类型,区号`）。隐私要求：服务端访问日志
-不落手机号（与插件侧一致）。
+隐私要求：服务端访问日志不落手机号（与插件侧一致）。
 
 ## 插件参数
 
