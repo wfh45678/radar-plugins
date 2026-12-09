@@ -13,7 +13,7 @@ Radar 风控引擎第三方插件统一代码托管库——**公开透明、可
 ## 目录结构
 
 ```
-plugins/<PLUGIN_KEY>/     每插件一目录，自包含
+plugins/<plugin-key>/     每插件一目录，自包含（目录名 = 插件 KEY 的小写中划线形式，KEY 见各插件 FeatureMeta）
 ├── pom.xml               Maven 工程（依赖 cn.riskengine:radar-plugin-api:4.0.0，provided）
 ├── README.md             功能说明 / 参数 / 输出列 / 构建方法
 ├── LICENSE               插件自选开源协议（见下「许可」）
