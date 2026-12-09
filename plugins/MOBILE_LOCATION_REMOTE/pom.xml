@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>cn.riskengine</groupId>
+    <artifactId>radar-plugin-mobile-location-remote</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Radar Plugin Mobile Location Remote</name>
+    <description>
+        手机号归属地实时查询插件（本库首个入驻插件）：调用自建 mobile-locate 号段查询服务
+        （零依赖 Python 服务，部署见 service/service.py 与本目录 README），
+        输出省份/城市/运营商/区号四列，补齐内置 MOBILE2LOCATION 静态号段库的
+        新号段缺失与数据老化问题。缓存默认 24h。
+    </description>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- 引擎运行时提供，插件 jar 不打包 -->
+        <dependency>
+            <groupId>cn.riskengine</groupId>
+            <artifactId>radar-plugin-api</artifactId>
+            <version>4.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.16</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 测试工件与单测框架（test scope，不进插件 jar） -->
+        <dependency>
+            <groupId>cn.riskengine</groupId>
+            <artifactId>radar-plugin-testkit</artifactId>
+            <version>4.0.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
