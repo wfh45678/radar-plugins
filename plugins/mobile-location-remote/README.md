@@ -22,6 +22,7 @@ radar-plugins 统一库**首个入驻插件**：调用 mobile-locate 号段查�
 | 参数 | 默认 | 说明 |
 |------|------|------|
 | baseUrl | `http://mobile-locate:6590` | 服务端点；compose 同网络部署的形态，独立部署/跨主机时改此参数 |
+| apiKey | （空） | **预留鉴权参数**：当前服务端不校验，可不填；服务侧日后启用鉴权或切换商业 API 时填 Key 即可，插件零改动 |
 | cacheMinutes | `1440` | 归属地数据稳定，默认缓存 24h |
 
 输出列：`PROVINCE` / `CITY` / `ISP` / `REGION_CODE`。

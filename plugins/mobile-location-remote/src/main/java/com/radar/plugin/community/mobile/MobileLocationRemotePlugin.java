@@ -22,20 +22,21 @@ import java.util.regex.Pattern;
 /**
  * 手机号归属地实时查询（radar-plugins 统一库首个入驻插件）。
  *
- * <p>调用自建 mobile-locate 号段查询服务（零依赖 Python 服务，部署与数据源见
- * 本目录 {@code service/service.py}；与内置 MOBILE2LOCATION 同源的号段库，
- * 但以服务形态独立部署、可独立换数据）。相比内置静态号段库：查询走服务化部署，
- * 换数据只需重启服务，不动引擎。</p>
+ * <p>调用 mobile-locate 号段查询服务（服务端不在本开源库，自建部署；
+ * 与内置 MOBILE2LOCATION 同源的号段库，但以服务形态独立部署、可独立换数据）。
+ * 相比内置静态号段库：查询走服务化部署，换数据只需重启服务，不动引擎。</p>
  *
  * <p>输出四列（内置插件仅省/市）：省份 / 城市 / 运营商 / 区号。</p>
  *
  * <ul>
  *   <li>默认端点 {@code http://mobile-locate:6590} 为 compose 部署形态
  *       （与引擎同 compose 网络）；独立部署改 {@code baseUrl} 参数即可；</li>
+ *   <li>{@code apiKey} 为预留鉴权参数：当前服务端不校验，填与不填均可；
+ *       服务侧日后启用鉴权或切换商业 API 时，特征配置填 Key 即可，插件零改动；</li>
  *   <li>号段未收录（服务返回 code=404）抛 {@code FeatureException} 隔离——
  *       未收录即无数据可给，与内置插件返回 null 语义等价但可观测（计 {@code __plugin_error__}）；</li>
  *   <li>归属地数据稳定，默认缓存 24 小时；</li>
- *   <li>隐私：手机号不落插件日志，异常消息只带号段前缀不带完整号码。</li>
+ *   <li>隐私：手机号/API Key 不落插件日志，异常消息只带号段前缀不带完整号码。</li>
  * </ul>
  */
 @FeatureMeta(key = "MOBILE_LOCATION_REMOTE", name = "手机号归属地查询",
@@ -65,6 +66,8 @@ public class MobileLocationRemotePlugin implements FeatureProcessor {
                 ParamDescriptor.name("baseUrl", "服务端点")
                         .defaultValue(DEFAULT_BASE_URL)
                         .placeholder("mobile-locate 服务地址").build(),
+                ParamDescriptor.name("apiKey", "API Key")
+                        .placeholder("预留鉴权参数，当前服务端不校验").build(),
                 ParamDescriptor.name("cacheMinutes", "缓存分钟数")
                         .defaultValue("1440")
                         .placeholder("归属地数据稳定，长缓存降服务压力").build());
@@ -88,6 +91,8 @@ public class MobileLocationRemotePlugin implements FeatureProcessor {
             throw new FeatureException("手机号格式非法（需大陆 11 位手机号）: " + raw);
         }
         String baseUrl = String.valueOf(request.getArgs().getOrDefault("baseUrl", DEFAULT_BASE_URL));
+        String rawKey = String.valueOf(request.getArgs().getOrDefault("apiKey", ""));
+        final String apiKey = "null".equals(rawKey) ? "" : rawKey;
         long cacheMinutes = parseCacheMinutes(request.getArgs().get("cacheMinutes"));
 
         // 2. 按手机号缓存：归属地稳定，默认 24h
@@ -96,7 +101,7 @@ public class MobileLocationRemotePlugin implements FeatureProcessor {
         try {
             location = cache.get(phone, key -> {
                 try {
-                    return query(context, key, baseUrl);
+                    return query(context, key, baseUrl, apiKey);
                 } catch (FeatureException e) {
                     throw new FetchFailure(e.getMessage(), e);
                 }
@@ -122,9 +127,9 @@ public class MobileLocationRemotePlugin implements FeatureProcessor {
     }
 
     /** 查询一次 mobile-locate 服务并映射为输出列（缓存未命中时调用）。 */
-    private Map<String, String> query(FeatureContext context, String phone, String baseUrl)
+    private Map<String, String> query(FeatureContext context, String phone, String baseUrl, String apiKey)
             throws FeatureException {
-        HttpResult response = context.http().get(buildUrl(baseUrl, phone));
+        HttpResult response = context.http().get(buildUrl(baseUrl, phone, apiKey));
         if (response == null || !response.isOk()) {
             throw new FeatureException("归属地服务调用失败: "
                     + (response == null ? "null" : "HTTP " + response.getStatus()));
@@ -132,9 +137,13 @@ public class MobileLocationRemotePlugin implements FeatureProcessor {
         return parse(response.getBody(), phone);
     }
 
-    /** 供测试断言 URL 形态。 */
-    static String buildUrl(String baseUrl, String phone) {
-        return baseUrl + "/v1/lookup?phone=" + URLEncoder.encode(phone, StandardCharsets.UTF_8);
+    /** 供测试断言 URL 形态。apiKey 非空才拼 key 参数（当前服务端不校验，预留鉴权位）。 */
+    static String buildUrl(String baseUrl, String phone, String apiKey) {
+        String url = baseUrl + "/v1/lookup?phone=" + URLEncoder.encode(phone, StandardCharsets.UTF_8);
+        if (apiKey != null && !apiKey.isBlank()) {
+            url += "&key=" + URLEncoder.encode(apiKey, StandardCharsets.UTF_8);
+        }
+        return url;
     }
 
     /** 响应映射：code=200 取四列；404 号段未收录/其他非 200 码一律隔离。 */

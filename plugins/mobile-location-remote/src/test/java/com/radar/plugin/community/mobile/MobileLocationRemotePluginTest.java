@@ -42,7 +42,7 @@ class MobileLocationRemotePluginTest {
         FeatureProcessor processor = new MobileLocationRemotePlugin();
 
         FeatureResponse result = processor.execute(
-                request("13800138000").build(),
+                request("13800138000").arg("apiKey", "test-key").build(),
                 TestContexts.context(http, new RecordingCache()));
 
         @SuppressWarnings("unchecked")
@@ -52,8 +52,24 @@ class MobileLocationRemotePluginTest {
         assertEquals("移动全球通卡", payload.get("ISP"));
         assertEquals("10", payload.get("REGION_CODE"));
         assertEquals(1, http.calls().size());
+        // apiKey 已填 → key 参数随请求携带
         assertEquals(MobileLocationRemotePlugin.buildUrl(
-                MobileLocationRemotePlugin.DEFAULT_BASE_URL, "13800138000"),
+                MobileLocationRemotePlugin.DEFAULT_BASE_URL, "13800138000", "test-key"),
+                http.calls().get(0).url());
+    }
+
+    @Test
+    void shouldOmitKeyParamWhenApiKeyBlank() throws FeatureException {
+        MockHttpTool http = new MockHttpTool()
+                .stub(MobileLocationRemotePlugin.DEFAULT_BASE_URL, 200, OK_BODY);
+        FeatureProcessor processor = new MobileLocationRemotePlugin();
+
+        // apiKey 未填（自建服务不校验）→ URL 不带 key 参数
+        processor.execute(request("13800138000").build(),
+                TestContexts.context(http, new RecordingCache()));
+
+        assertEquals(MobileLocationRemotePlugin.buildUrl(
+                MobileLocationRemotePlugin.DEFAULT_BASE_URL, "13800138000", ""),
                 http.calls().get(0).url());
     }
 
@@ -109,7 +125,7 @@ class MobileLocationRemotePluginTest {
                 TestContexts.context(http, new RecordingCache()));
 
         assertEquals(MobileLocationRemotePlugin.buildUrl(
-                MobileLocationRemotePlugin.DEFAULT_BASE_URL, "13800138000"),
+                MobileLocationRemotePlugin.DEFAULT_BASE_URL, "13800138000", ""),
                 http.calls().get(0).url());
     }
 
