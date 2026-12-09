@@ -45,8 +45,8 @@ import java.util.regex.Pattern;
         version = "1.0.0", provider = "radar-plugins")
 public class MobileLocationRemotePlugin implements FeatureProcessor {
 
-    /** 默认端点：compose 同网络部署形态（独立部署改 baseUrl 参数）。 */
-    public static final String DEFAULT_BASE_URL = "http://mobile-locate:6590";
+    /** 默认端点：官方示例服务（公网可达，独立部署改 baseUrl 参数）。 */
+    public static final String DEFAULT_BASE_URL = "http://124.221.202.39:6590";
 
     static final String CACHE_NAME = "mobile-location-remote";
 
